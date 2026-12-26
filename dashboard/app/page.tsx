@@ -73,13 +73,15 @@ const MCP_TOOL_GROUPS = [
   }
 ];
 
-function relativeTime(value?: string) {
-  if (!value) return "Never";
-  const seconds = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
-  if (seconds < 60) return `${seconds}s ago`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  return `${Math.floor(minutes / 60)}h ago`;
+function AuditTime({ value }: { value?: string }) {
+  const timestamp = value ? Date.parse(value) : NaN;
+  if (!Number.isFinite(timestamp)) return <time>Unknown</time>;
+
+  const exact = new Date(timestamp).toISOString();
+  const delta = timestamp - Date.now();
+  const seconds = Math.floor(Math.abs(delta) / 1000);
+  const interval = seconds < 60 ? `${seconds}s` : seconds < 3600 ? `${Math.floor(seconds / 60)}m` : `${Math.floor(seconds / 3600)}h`;
+  return <time dateTime={exact} title={exact}>{delta > 0 ? `in ${interval}` : `${interval} ago`}</time>;
 }
 
 function label(value: string) {
@@ -114,6 +116,7 @@ export function ScrapeSentryExperience({ surface }: { surface: "landing" | "cons
   const [alerts, setAlerts] = useState<AlertStatus>();
   const [readiness, setReadiness] = useState<SystemReadiness>();
   const [selectedCollectorId, setSelectedCollectorId] = useState(DEFAULT_COLLECTOR_ID);
+  const [showAllEvents, setShowAllEvents] = useState(false);
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState<string>();
@@ -414,6 +417,7 @@ export function ScrapeSentryExperience({ surface }: { surface: "landing" | "cons
       complete: repair?.state === "recovered"
     }
   ];
+  const visibleEvents = showAllEvents ? state.timeline : state.timeline.slice(0, 5);
   const activeRecoveryStage = recoveryStages.findIndex((stage) => !stage.complete);
 
   return (
@@ -468,7 +472,10 @@ export function ScrapeSentryExperience({ surface }: { surface: "landing" | "cons
         fleet={fleet}
         alerts={alerts}
         selectedCollectorId={selectedCollectorId}
-        onSelect={setSelectedCollectorId}
+        onSelect={(id) => {
+          setShowAllEvents(false);
+          setSelectedCollectorId(id);
+        }}
       />
 
       <ReadinessPanel readiness={readiness} />
@@ -488,8 +495,12 @@ export function ScrapeSentryExperience({ surface }: { surface: "landing" | "cons
           {recoveryStages.map((stage, index) => {
             const current = index === activeRecoveryStage || (activeRecoveryStage === -1 && index === recoveryStages.length - 1);
             return (
-              <div className={`flight-stage ${stage.complete ? "complete" : ""} ${current ? "current" : ""}`} key={stage.number}>
-                <span>{stage.complete ? "✓" : stage.number}</span>
+              <div className={`flight-stage ${stage.complete ? "complete" : ""} ${current ? "current" : ""}`} key={stage.number}
+                role="group"
+                aria-label={`${stage.number} ${stage.title}: ${stage.complete ? "Completed" : current ? "Current" : "Pending"}`}
+                aria-current={current ? "step" : undefined}
+              >
+                <span aria-hidden="true">{stage.complete ? "✓" : stage.number}</span>
                 <p><strong>{stage.title}</strong><small>{stage.detail}</small></p>
               </div>
             );
@@ -679,16 +690,22 @@ export function ScrapeSentryExperience({ surface }: { surface: "landing" | "cons
 
         <article className="panel timeline-panel">
           <div className="panel-heading"><div><span className="section-kicker">Audit log</span><h2>What happened</h2></div><span className="contract-chip">Contract v{c.contract.version}</span></div>
-          <div className="timeline">
-            {state.timeline.length ? state.timeline.slice(0, 5).map((event, index) => (
+          <div className="timeline" id="audit-events">
+            {visibleEvents.length ? visibleEvents.map((event, index) => (
               <div className="timeline-item" key={event.id}>
-                <div className="timeline-rail"><i className={index === 0 ? "latest" : ""} />{index < Math.min(state.timeline.length, 5) - 1 && <span />}</div>
-                <div><strong>{event.title}</strong><p>{event.detail}</p><time>{relativeTime(event.created_at)}</time></div>
+                <div className="timeline-rail"><i className={index === 0 ? "latest" : ""} />{index < visibleEvents.length - 1 && <span />}</div>
+                <div><strong>{event.title}</strong><p>{event.detail}</p><AuditTime value={event.created_at} /></div>
               </div>
             )) : (
               <EmptyState><span className="empty-shield">○</span><strong>No audit events yet</strong><p>Run the monitor to record the first contract decision.</p></EmptyState>
             )}
           </div>
+          {state.timeline.length > 5 && (
+            <button type="button" className="ghost-button" aria-controls="audit-events"
+              aria-expanded={showAllEvents} onClick={() => setShowAllEvents((expanded) => !expanded)}>
+              {showAllEvents ? "Show fewer events" : `Show all ${state.timeline.length} events`}
+            </button>
+          )}
         </article>
       </section>
 

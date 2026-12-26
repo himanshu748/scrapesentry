@@ -123,9 +123,10 @@ export function JudgeTest() {
 
       const changedAt = eventTime(dashboard, "demo_layout_changed");
       const detectedAt = eventTime(dashboard, "snapshot_quarantined");
-      const detectionSeconds = changedAt && detectedAt
-        ? Math.max(0, (new Date(detectedAt).getTime() - new Date(changedAt).getTime()) / 1000)
-        : undefined;
+      const elapsed = changedAt && detectedAt
+        ? (Date.parse(detectedAt) - Date.parse(changedAt)) / 1000
+        : NaN;
+      const detectionSeconds = Number.isFinite(elapsed) && elapsed >= 0 ? elapsed : undefined;
       setOutcome({ dashboard, safeOutput, monitor, detectionSeconds });
       setStatus("blocked");
     } catch (reason) {
@@ -148,7 +149,7 @@ export function JudgeTest() {
 
   const violations = outcome?.dashboard.latest_run?.evaluation.violations || [];
   const score = outcome?.dashboard.latest_run?.evaluation.score;
-  const protectedRows = outcome?.safeOutput.snapshot.length || 12;
+  const protectedRows = outcome?.safeOutput.snapshot.length ?? 0;
 
   return (
     <section className="judge-lab" id="failure-lab" aria-labelledby="failure-lab-title">
@@ -260,7 +261,7 @@ export function JudgeTest() {
               <div className="judge-verdict-summary">
                 <span><WarningOctagon size={19} weight="fill" /> Contract failed</span>
                 <strong>{score}<small>/100</small></strong>
-                <p>{violations.length} blocking signal{violations.length === 1 ? "" : "s"} found · detected in {outcome.detectionSeconds?.toFixed(3) || "0.000"}s</p>
+                <p>{violations.length} blocking signal{violations.length === 1 ? "" : "s"} found · {outcome.detectionSeconds === undefined ? "Detection time unavailable" : `detected in ${outcome.detectionSeconds.toFixed(3)}s`}</p>
               </div>
               <div className="judge-violations">
                 {violations.slice(0, 4).map((violation, index) => (
