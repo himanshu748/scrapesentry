@@ -1,6 +1,6 @@
 # ScrapeSentry
 
-ScrapeSentry is an MIT-licensed data-quality dashboard for reviewing output contracts, preserving the last known good data, and inspecting recorded incident evidence. The included demonstration replays recorded evidence; it is not a claim that a fresh external collection was run.
+ScrapeSentry is an MIT-licensed data-quality dashboard for reviewing output contracts, preserving the last known good data and inspecting recorded incident evidence. The included demonstration replays recorded evidence; it is not a claim that a fresh external collection was run.
 
 [Contribute](CONTRIBUTING.md) · [Run locally](#run-locally) · [Recorded demonstration](#demo) · [Original project evidence](#original-project-evidence)
 
