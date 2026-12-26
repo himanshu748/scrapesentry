@@ -8,7 +8,7 @@ We welcome documentation corrections, accessible keyboard navigation, responsive
 
 ## Development and testing
 
-Read the [local setup](README.md#run-locally). For documentation and UI work, use local static pages or synthetic fixtures. Do not use real provider credentials, trigger live collectors, or contact external websites for a contribution. Keep changes focused on the visible interface or documentation. If a browser test needs data, mock the request locally. Never include tokens, personal data or private logs in issues, examples or pull requests.
+Read the [local setup](README.md#run-locally). For documentation and UI work, use local static pages or synthetic fixtures. Do not use real provider credentials, trigger live collectors or contact external websites for a contribution. Keep changes focused on the visible interface or documentation. If a browser test needs data, mock the request locally. Never include tokens, personal data or private logs in issues, examples or pull requests.
 
 The dashboard requires Node 20+; install dependencies from its existing lockfile with `npm ci`. Run `npm run lint` inside `dashboard/`. Record which checks you actually ran and note anything you could not verify.
 
