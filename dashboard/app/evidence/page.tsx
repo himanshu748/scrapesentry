@@ -67,14 +67,16 @@ export default function EvidencePage() {
             </section>
 
             <section className="receipt-panel contract-receipt">
-              <div className="receipt-panel-heading"><span>02</span><h2>Captured contract</h2><a href={`${SOURCE_ROOT}/examples/contract.json`} target="_blank" rel="noreferrer">Open contract</a></div>
-              <table><thead><tr><th>Field</th><th>Type</th><th>Rule</th><th>Example</th></tr></thead><tbody>
-                <tr><td>title</td><td>string</td><td>required</td><td>A Light in the Attic</td></tr>
-                <tr><td>price</td><td>number</td><td>0 to 10000</td><td>51.77</td></tr>
-                <tr><td>availability</td><td>string</td><td>allowed values</td><td>in_stock</td></tr>
-                <tr><td>url</td><td>string</td><td>URL format</td><td>books.toscrape.com/…</td></tr>
-                <tr><td>sku</td><td>string</td><td>unique</td><td>a897fe39b1053632</td></tr>
-              </tbody></table>
+              <div className="receipt-panel-heading"><span>02</span><h2 id="captured-contract">Captured contract</h2><a href={`${SOURCE_ROOT}/examples/contract.json`} target="_blank" rel="noreferrer">Open contract</a></div>
+              <div className="contract-scroll" role="region" aria-labelledby="captured-contract" tabIndex={0}>
+                <table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Rule</th><th scope="col">Example</th></tr></thead><tbody>
+                  <tr><td>title</td><td>string</td><td>required</td><td>A Light in the Attic</td></tr>
+                  <tr><td>price</td><td>number</td><td>0 to 10000</td><td>51.77</td></tr>
+                  <tr><td>availability</td><td>string</td><td>allowed values</td><td>in_stock</td></tr>
+                  <tr><td>url</td><td>string</td><td>URL format</td><td>books.toscrape.com/…</td></tr>
+                  <tr><td>sku</td><td>string</td><td>unique</td><td>a897fe39b1053632</td></tr>
+                </tbody></table>
+              </div>
             </section>
 
             <section className="evidence-fingerprint">

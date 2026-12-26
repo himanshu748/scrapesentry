@@ -4149,7 +4149,8 @@ p, small { text-wrap: pretty; }
 .receipt-panel dl > div:nth-child(4n) { border-right: 0; }
 .receipt-panel dt { color: #7b867f; font: 600 9px/13px var(--font-mono); text-transform: uppercase; }
 .receipt-panel dd { margin: 7px 0 0; overflow: hidden; color: #233028; font: 600 11px/16px var(--font-mono); text-overflow: ellipsis; }
-.contract-receipt { overflow-x: auto; }
+.contract-scroll { overflow-x: auto; }
+.contract-scroll:focus-visible { outline: 2px solid #087044; outline-offset: -2px; }
 .contract-receipt table { width: 100%; min-width: 660px; border-collapse: collapse; }
 .contract-receipt th,
 .contract-receipt td { height: 48px; padding: 10px 16px; border-bottom: 1px solid #e0e5e2; text-align: left; font: 500 10px/15px var(--font-mono); }
