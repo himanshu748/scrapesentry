@@ -1,5 +1,9 @@
 # ScrapeSentry
 
+ScrapeSentry is an MIT-licensed data-quality dashboard for reviewing output contracts, preserving the last known good data and inspecting recorded incident evidence. The included demonstration replays recorded evidence; it is not a claim that a fresh external collection was run.
+
+[Contribute](CONTRIBUTING.md) · [Run locally](#run-locally) · [Recorded demonstration](#demo) · [Original project evidence](#original-project-evidence)
+
 ## Demo
 
 **Watch the 2 minute 56 second walkthrough:** [YouTube](https://youtu.be/rvES9OQ8zQQ)
@@ -45,15 +49,15 @@ ScrapeSentry is an MCP server and operator dashboard that detects silent scraper
 
 Source: [github.com/himanshu748/scrapesentry](https://github.com/himanshu748/scrapesentry)
 
-Live judge demo: [scrapesentry.vercel.app](https://scrapesentry.vercel.app/). The Render deployment remains available as a fallback at [scrapesentry-himanshu748.onrender.com](https://scrapesentry-himanshu748.onrender.com/).
+Recorded demo: [scrapesentry.vercel.app](https://scrapesentry.vercel.app/). The Render deployment remains available as a fallback at [scrapesentry-himanshu748.onrender.com](https://scrapesentry-himanshu748.onrender.com/).
 
 CI: [latest ScrapeSentry CI run](https://github.com/himanshu748/scrapesentry/actions/workflows/ci.yml)
 
-This repository contains a deterministic judge demo and a production adapter for Bright Data Scraper Studio.
+This repository contains a deterministic recorded demo and a production adapter for Bright Data Scraper Studio.
 
-The public demo is designed to be safe for judges: it replays a deterministic failure against captured production evidence, never consumes Bright Data credits and labels recorded provider evidence clearly. Live mode runs the same contract engine against the configured Scraper Studio collector.
+The public demo is designed for a credit-safe first evaluation: it replays a deterministic failure against captured production evidence, never consumes Bright Data credits and labels recorded provider evidence clearly. Live mode runs the same contract engine against the configured Scraper Studio collector.
 
-## Submission evidence
+## Original project evidence
 
 | Requirement | Evidence |
 |---|---|
@@ -90,21 +94,21 @@ The Actions run also contains one evidence artifact per collector with the provi
 
 A scraper can return HTTP 200 while its data is unusable. Selectors drift, fields disappear, values change meaning and downstream systems keep consuming the result. ScrapeSentry treats scraper output as a versioned data product with explicit contracts.
 
-## Judge demo
+## Recorded recovery demo
 
-The included scenarios are repeatable and do not depend on a live target website. Judges can run selector drift, quality collapse, semantic corruption or a partial crawl through the same policy engine. The complete recovery path is:
+The included scenarios are repeatable and do not depend on a live target website. Users can explore selector drift, quality collapse, semantic corruption or a partial crawl through the same policy engine. The complete recovery path is:
 
 1. A captured Bright Data production snapshot passes contract v1 and becomes the last known good output.
 2. **Simulate selector drift** changes `price` to `price_text` and `availability` to `stock_label`.
 3. The health check detects structural drift and quarantines all 12 bad rows.
 4. The protected downstream feed switches to fallback mode, keeps serving the 12 verified rows and exposes their age plus a quarantine warning.
-5. **Generate repair** creates a deterministic candidate for the uninterrupted judge demo while the live-evidence panel shows the actual Bright Data Self-Healing job that produced a successful diff and preview.
+5. **Generate repair** creates a deterministic candidate for the uninterrupted recorded demo while the live-evidence panel shows the actual Bright Data Self-Healing job that produced a successful diff and preview.
 6. **Approve repair** records the human decision. Schema changes require a second explicit override.
 7. The provider evidence panel records the repair job, progress state, draft state and measured latency. The recorded demo is labeled clearly and does not pretend to be a live Self-Healing run.
 8. **Run guarded verification** checks the candidate against the contract, then runs a second production collection through the same contract. In the recorded demo both gates read the repaired snapshot, so the run is deterministic; in live mode the canary and production collections are two separate Bright Data calls.
 9. ScrapeSentry marks the collector recovered only after both gates pass and releases the new verified snapshot to downstream consumers.
 
-The judge scorecard makes the outcome visible without reading logs: **12 records protected**, **0 bad rows served** and **under one second to detect** in the deterministic demo. A local run on 2026-08-22 measured 0.047 s from broken collection to quarantine and 0.068 s to clear both verification gates. The audit log timestamps every transition from `snapshot_quarantined` to `recovery_verified`, so the elapsed incident time is reconstructable from the timeline.
+The demo scorecard makes the outcome visible without reading logs: **12 records protected**, **0 bad rows served** and **under one second to detect** in the deterministic demo. A local run on 2026-08-22 measured 0.047 s from broken collection to quarantine and 0.068 s to clear both verification gates. The audit log timestamps every transition from `snapshot_quarantined` to `recovery_verified`, so the elapsed incident time is reconstructable from the timeline.
 
 ## Verified Bright Data production evidence
 
@@ -120,11 +124,11 @@ The deterministic demo is grounded in a real Scraper Studio production run again
 
 The baseline raw provider output is committed as [`examples/brightdata-live-run.json`](examples/brightdata-live-run.json). The latest collection and Self-Healing metadata captured from the provider API and stats page is in [`examples/brightdata-day3-evidence.json`](examples/brightdata-day3-evidence.json). ScrapeSentry parses Bright Data JSON or NDJSON, normalizes Price objects at the adapter boundary then validates the exact fields shown in [`examples/contract.json`](examples/contract.json). The dashboard exposes both real job IDs, provider run statistics, Self-Healing progress, schema and an SHA-256 fingerprint of the baseline artifact.
 
-The dashboard also renders the core MCP execution trace so judges can see how `check_health`, `get_drift_report`, `propose_heal`, `approve_heal`, `confirm_provider_publish` and `verify_recovery` advance through the safety gates. The [complete YouTube walkthrough](https://youtu.be/rvES9OQ8zQQ) shows this path end to end.
+The dashboard also renders the core MCP execution trace so readers can see how `check_health`, `get_drift_report`, `propose_heal`, `approve_heal`, `confirm_provider_publish` and `verify_recovery` advance through the safety gates. The [complete YouTube walkthrough](https://youtu.be/rvES9OQ8zQQ) shows this path end to end.
 
 A form-ready project narrative, verified metrics, limitations and AI disclosure are collected in [`outputs/ScrapeSentry-Submission-Draft.md`](outputs/ScrapeSentry-Submission-Draft.md).
 
-The recovery flight recorder keeps the full judge story visible above the fold: live baseline, deliberate break, quarantine, Self-Healing, human approval then canary and production release. Every stage is derived from API state rather than a decorative animation.
+The recovery flight recorder keeps the full recorded recovery story visible above the fold: live baseline, deliberate break, quarantine, Self-Healing, human approval then canary and production release. Every stage is derived from API state rather than a decorative animation.
 
 ## Architecture
 
@@ -194,7 +198,7 @@ ALERT_WEBHOOK_URL=https://your-incident-router.example/scrapesentry
 ALERT_WEBHOOK_SECRET=use-a-long-random-secret
 ```
 
-Receivers verify `X-ScrapeSentry-Signature` against the exact request body prefixed by `X-ScrapeSentry-Timestamp` and a period. The public judge deployment leaves routing disabled because it has no operator-owned destination.
+Receivers verify `X-ScrapeSentry-Signature` against the exact request body prefixed by `X-ScrapeSentry-Timestamp` and a period. The public demo deployment leaves routing disabled because it has no operator-owned destination.
 
 ## Operator boundary and readiness
 
@@ -207,7 +211,7 @@ State-changing routes share a sliding-window limit to protect provider credits. 
 - **Judge ready** means the deterministic credit-safe workflow is complete and grounded in recorded production evidence.
 - **Production ready** requires live Bright Data credentials, Supabase persistence, an operator token and `APP_ENV=production`.
 
-The dashboard renders every check and keeps missing production configuration visible. It never labels the public judge deployment as a fully configured private production system.
+The dashboard renders every check and keeps missing production configuration visible. It never labels the public demo deployment as a fully configured private production system.
 
 ## Run locally
 
@@ -236,7 +240,7 @@ Or start both services with Docker:
 docker compose up --build
 ```
 
-The API health check gates dashboard startup, so the judge demo does not open against an unready control plane.
+The API health check gates dashboard startup, so the local demo does not open against an unready control plane.
 
 ## Deploy on Vercel and Render
 
@@ -248,9 +252,9 @@ The public architecture uses Vercel for the Next.js product and Render for the F
 4. Set `NEXT_PUBLIC_SITE_URL` to the final Vercel production URL for stable canonical metadata.
 5. Verify `/`, `/console`, `/docs` and `/evidence`, then complete one recovery cycle in `/console`.
 
-The server proxy includes a safe production fallback to the public judge API, so Vercel previews remain functional before environment variables are configured. The API health endpoint is [scrapesentry-api-himanshu748.onrender.com/health](https://scrapesentry-api-himanshu748.onrender.com/health).
+The server proxy includes a safe production fallback to the public demo API, so Vercel previews remain functional before environment variables are configured. The API health endpoint is [scrapesentry-api-himanshu748.onrender.com/health](https://scrapesentry-api-himanshu748.onrender.com/health).
 
-The public deployment intentionally uses `APP_ENV=demo`. Do not add a Bright Data token to the public judge service. Use the credential-safe GitHub workflow or a private production deployment for live scheduled checks.
+The public deployment intentionally uses `APP_ENV=demo`. Do not add a Bright Data token to the public demo service. Use the credential-safe GitHub workflow or a private production deployment for live scheduled checks.
 
 Run the MCP server locally with:
 
@@ -307,7 +311,7 @@ APP_ENV=production BRIGHTDATA_API_TOKEN=... python -m app.live_smoke
 
 The command triggers the configured collector through Bright Data, parses JSON or NDJSON output, normalizes provider price objects and evaluates the real rows against the production contract. It prints job metadata and contract results without printing the token or dataset contents.
 
-ScrapeSentry handles the real `pending_answer` state, records the provider job ID and accepts a human-approved diff through `resume_automation_job`. Bright Data’s `auto_save` option saved that approved template as production Version 2, so ScrapeSentry records the provider state as `published` then requires a fresh contract-valid production collection before declaring recovery. Manual provider workflows can still use `ready_for_review` plus `confirm_provider_publish`. The demo adapter makes activation deterministic for judging and labels its evidence as recorded. Live rollback intentionally stops with an explicit error because rollback belongs to the Bright Data Versions workflow and no public rollback endpoint is assumed.
+ScrapeSentry handles the real `pending_answer` state, records the provider job ID and accepts a human-approved diff through `resume_automation_job`. Bright Data’s `auto_save` option saved that approved template as production Version 2, so ScrapeSentry records the provider state as `published` then requires a fresh contract-valid production collection before declaring recovery. Manual provider workflows can still use `ready_for_review` plus `confirm_provider_publish`. The demo adapter makes activation deterministic for the recorded demonstration and labels its evidence as recorded. Live rollback intentionally stops with an explicit error because rollback belongs to the Bright Data Versions workflow and no public rollback endpoint is assumed.
 
 ## Supabase persistence
 
@@ -336,7 +340,10 @@ Blocking violations quarantine the current snapshot. They never replace the last
 
 Downstream services can call `GET /api/collectors/{collector_id}/safe-output`. When the latest run is quarantined, the endpoint returns the last known good rows with `stale: true`, their age and a warning.
 
-## AI assistance disclosure
+## Project history and AI assistance disclosure
+
+The original build was a Bright Data challenge submission. The [original submission evidence](outputs/ScrapeSentry-Submission-Draft.md) and recorded results are preserved as project history. This repository is now presented as an independently maintained MIT-licensed project.
+
 
 Codex was used to refine the product specification, implement the application, generate deterministic fixtures and run the test workflow. The entrant reviewed the implementation, ran the full verification suite and can explain the architecture, provider adapter, contract engine and recovery state machine. Product direction, scope decisions, Bright Data integration choices and final submission review remain the entrant's responsibility.
 
