@@ -3833,9 +3833,21 @@ p, small { text-wrap: pretty; }
 
 .demo-chapters { width: min(1180px, calc(100% - 48px)); margin: 56px auto 0; }
 .demo-chapters h2 { margin: 0 0 20px; font-size: 25px; letter-spacing: -.03em; }
-.demo-chapters ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.demo-chapters ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .demo-chapters li { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; }
-.demo-chapters li b { color: var(--green); font: 600 13px var(--font-mono); }
+.demo-chapters li button {
+  align-self: start;
+  min-height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--green);
+  font: 600 13px var(--font-mono);
+  cursor: pointer;
+}
+.demo-chapters li button:hover { text-decoration: underline; }
+.demo-chapters li button:focus-visible { outline: 2px solid var(--green); }
 .demo-chapters li strong { display: block; font-size: 14px; }
 .demo-chapters li span { display: block; margin-top: 5px; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 
