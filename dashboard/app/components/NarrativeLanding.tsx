@@ -119,6 +119,15 @@ const GUARD_STEPS = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const links = (
+    <>
+        <a href="/" aria-current={pathname === "/" ? "page" : undefined}>Product</a>
+        <a href="/console" aria-current={pathname === "/console" ? "page" : undefined}>Console</a>
+        <a href="/demo" aria-current={pathname === "/demo" ? "page" : undefined}>Demo</a>
+        <a href="/docs" aria-current={pathname === "/docs" ? "page" : undefined}>Docs</a>
+        <a href="/evidence" aria-current={pathname === "/evidence" ? "page" : undefined}>Evidence</a>
+    </>
+  );
   return (
     <header className="site-header concept-header">
       <a className="site-brand" href="/" aria-label="ScrapeSentry home">
@@ -126,11 +135,7 @@ export function SiteHeader() {
         <strong>ScrapeSentry</strong>
       </a>
       <nav className="desktop-nav" aria-label="Primary navigation">
-        <a href="/" aria-current={pathname === "/" ? "page" : undefined}>Product</a>
-        <a href="/console" aria-current={pathname === "/console" ? "page" : undefined}>Console</a>
-        <a href="/demo" aria-current={pathname === "/demo" ? "page" : undefined}>Demo</a>
-        <a href="/docs" aria-current={pathname === "/docs" ? "page" : undefined}>Docs</a>
-        <a href="/evidence" aria-current={pathname === "/evidence" ? "page" : undefined}>Evidence</a>
+        {links}
       </nav>
       <div className="site-actions">
         <a className="concept-console-link" href="/console" aria-label="Open live console">
@@ -139,11 +144,7 @@ export function SiteHeader() {
         <details className="mobile-menu">
           <summary aria-label="Open navigation"><List size={22} /></summary>
           <nav aria-label="Mobile navigation">
-            <a href="/">Product</a>
-            <a href="/console">Console</a>
-            <a href="/demo">Demo</a>
-            <a href="/docs">Docs</a>
-            <a href="/evidence">Evidence</a>
+            {links}
           </nav>
         </details>
       </div>
@@ -582,24 +583,32 @@ const MCP_CONFIG = `{
 }`;
 
 export function UseItSection() {
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "selected">("idle");
+  const [copyMessage, setCopyMessage] = useState("");
 
   async function copyConfig() {
+    setCopyMessage("");
     try {
       await navigator.clipboard.writeText(MCP_CONFIG);
-      setCopyState("copied");
+      setCopyMessage("Config copied.");
+      return;
     } catch {
-      const config = document.getElementById("mcp-client-config");
+      // Clipboard access can be restricted even when text selection is available.
+    }
+
+    const config = document.getElementById("mcp-client-config");
+    try {
       const selection = window.getSelection();
       if (config && selection) {
-        const range = document.createRange();
-        range.selectNodeContents(config);
-        selection.removeAllRanges();
-        selection.addRange(range);
-        setCopyState("selected");
+        selection.selectAllChildren(config);
+        if (selection.toString() === MCP_CONFIG) {
+          setCopyMessage("Config selected. Use your device’s copy command.");
+          return;
+        }
       }
+    } catch {
+      // Some browsers also restrict programmatic selection.
     }
-    window.setTimeout(() => setCopyState("idle"), 5000);
+    setCopyMessage("Could not copy. Select the config text below and copy it manually.");
   }
 
   return (
@@ -636,8 +645,9 @@ export function UseItSection() {
           </ol>
           <div className="adoption-code-head">
             <span>MCP client config</span>
-            <button type="button" onClick={copyConfig}>{copyState === "idle" ? <TerminalWindow size={14} /> : <CheckCircle size={14} weight="fill" />} {copyState === "copied" ? "Copied" : copyState === "selected" ? "Selected, press Ctrl+C" : "Copy config"}</button>
+            <button type="button" onClick={copyConfig}><TerminalWindow size={14} /> Copy config</button>
           </div>
+          <div className="config-copy-status" role="status">{copyMessage}</div>
           <pre id="mcp-client-config" tabIndex={0}><code>{MCP_CONFIG}</code></pre>
         </article>
       </div>
@@ -777,7 +787,7 @@ export function SiteFooter({ collectorId }: { collectorId?: string }) {
         <a href="/docs">Docs</a>
         <a href="/evidence">Evidence</a>
         <a href="https://github.com/himanshu748/scrapesentry" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="#top">Back to top</a>
+        <a href="#main-content">Back to top</a>
       </nav>
       {collectorId && <code>{collectorId}</code>}
     </footer>

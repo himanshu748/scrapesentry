@@ -49,7 +49,7 @@ export default function DocsPage() {
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <SiteHeader />
-      <main className="docs-page" id="main-content">
+      <main className="docs-page" id="main-content" tabIndex={-1}>
         <header className="docs-hero">
           <h1>Connect your collector.</h1>
           <p>Put ScrapeSentry in front of an existing Bright Data collector in five steps. The collector stays the source while ScrapeSentry becomes its contract and recovery layer.</p>

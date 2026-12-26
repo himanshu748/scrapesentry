@@ -248,7 +248,7 @@ export function ScrapeSentryExperience({ surface }: { surface: "landing" | "cons
       <>
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <SiteHeader />
-        <main id="main-content">
+        <main id="main-content" tabIndex={-1}>
           <LandingHero />
           <BrightDataStory evidence={evidence} />
           <RecoveryStory />
@@ -278,7 +278,7 @@ export function ScrapeSentryExperience({ surface }: { surface: "landing" | "cons
       <>
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <SiteHeader />
-        <main className="console-route-page" id="main-content">
+        <main className="console-route-page" id="main-content" tabIndex={-1}>
           <section className="console-shell console-route-shell" aria-labelledby="console-loading-title">
             <ConsoleIntro />
             <div className={`console-loading ${error ? "connection-error" : ""}`} role={error ? "alert" : "status"} aria-busy={!error}>
@@ -420,7 +420,7 @@ export function ScrapeSentryExperience({ surface }: { surface: "landing" | "cons
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <SiteHeader />
-      <main className="console-route-page" id="main-content">
+      <main className="console-route-page" id="main-content" tabIndex={-1}>
       <section className="console-shell console-route-shell" aria-labelledby="console-title">
       <header className="topbar">
         <div className="brand">

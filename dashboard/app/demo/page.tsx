@@ -26,7 +26,7 @@ export default function DemoPage() {
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <SiteHeader />
-      <main className="demo-page" id="main-content">
+      <main className="demo-page" id="main-content" tabIndex={-1}>
         <header className="demo-hero">
           <span className="section-kicker">Judge demo</span>
           <h1>Three minutes, one continuous recovery.</h1>
