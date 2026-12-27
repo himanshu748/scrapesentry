@@ -109,7 +109,7 @@ function EmptyState({ children }: { children: React.ReactNode }) {
 
 export function ScrapeSentryExperience({ surface }: { surface: "landing" | "console" }) {
   const [state, setState] = useState<DashboardState>();
-  const [evidence, setEvidence] = useState<LiveRunEvidence>();
+  const [evidence, setEvidence] = useState<LiveRunEvidence | null>();
   const [safeOutput, setSafeOutput] = useState<SafeOutput>();
   const [monitor, setMonitor] = useState<MonitorStatus>();
   const [fleet, setFleet] = useState<FleetSummary>();
@@ -146,7 +146,9 @@ export function ScrapeSentryExperience({ surface }: { surface: "landing" | "cons
 
   useEffect(() => {
     if (surface === "landing") {
-      request<LiveRunEvidence>("/api/evidence/live-run").then(setEvidence).catch((reason) => setError(reason.message));
+      request<LiveRunEvidence>("/api/evidence/live-run")
+        .then(setEvidence)
+        .catch(() => setEvidence(null));
       return;
     }
     Promise.all([
@@ -247,19 +249,20 @@ export function ScrapeSentryExperience({ surface }: { surface: "landing" | "cons
   }, [broken, repair, selectedCollectorId, state]);
 
   if (surface === "landing") {
+    const receipt = { evidence, loading: evidence === undefined };
     return (
       <>
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <SiteHeader />
         <main id="main-content" tabIndex={-1}>
           <LandingHero />
-          <BrightDataStory evidence={evidence} />
+          <BrightDataStory {...receipt} />
           <RecoveryStory />
           <JudgeTest />
           <WorkflowSection />
           <TaglineReveal />
           <UseItSection />
-          <EvidenceSection evidence={evidence} />
+          <EvidenceSection {...receipt} />
           <FAQSection />
           <FinalCallToAction />
           <SiteFooter />

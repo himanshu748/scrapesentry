@@ -313,11 +313,26 @@ export function LandingHero() {
   );
 }
 
-export function BrightDataStory({ evidence }: { evidence?: LiveRunEvidence }) {
-  const collectorId = evidence?.collector_id || BRIGHTDATA_COLLECTOR_ID;
-  const collectionId = evidence?.job_id || "Loading production receipt";
-  const repairId = evidence?.repair_job_id || "Loading Self Healing receipt";
-  const records = evidence?.records || 12;
+type ReceiptProps = { evidence?: LiveRunEvidence | null; loading?: boolean };
+
+function readableReceipt(evidence: ReceiptProps["evidence"]) {
+  if (!evidence) return;
+  const { success_rate, records, pages, failed_crawls, job_time_ms, finished_at } = evidence;
+  if (!Number.isFinite(success_rate) || success_rate < 0 || success_rate > 100) return;
+  if (![records, pages, failed_crawls, job_time_ms].every((value) => Number.isInteger(value) && value >= 0)) return;
+
+  const fields = [
+    evidence.provider, evidence.collector_name, evidence.collector_id, evidence.target_url, evidence.job_id,
+    evidence.artifact_sha256, finished_at, evidence.repair_job_id, evidence.repair_status
+  ];
+  if (!fields.every((value) => typeof value === "string" && value.trim())) return;
+  if (!Number.isFinite(Date.parse(finished_at))) return;
+  return evidence;
+}
+
+export function BrightDataStory({ evidence: supplied, loading }: ReceiptProps) {
+  const evidence = readableReceipt(supplied);
+  const status = loading ? "Loading receipt" : "Receipt unavailable";
 
   const route = [
     { label: "Collect", detail: "Scraper Studio returns structured product rows.", Icon: Scan },
@@ -338,13 +353,17 @@ export function BrightDataStory({ evidence }: { evidence?: LiveRunEvidence }) {
       <div className="brightdata-architecture">
         <article className="brightdata-source">
           <div><Scan size={23} weight="regular" /><span>Production data plane</span></div>
-          <strong>{evidence?.collector_name || "Books to Scrape catalog"}</strong>
-          <code>{collectorId}</code>
-          <dl>
-            <div><dt>Public target</dt><dd>{evidence?.target_url || "books.toscrape.com"}</dd></div>
-            <div><dt>Collection API</dt><dd>{collectionId}</dd></div>
-            <div><dt>Structured output</dt><dd>{records} records across {evidence?.pages || 13} pages</dd></div>
-          </dl>
+          {evidence ? (
+            <>
+              <strong>{evidence.collector_name}</strong>
+              <code>{evidence.collector_id}</code>
+              <dl>
+                <div><dt>Public target</dt><dd>{evidence.target_url}</dd></div>
+                <div><dt>Collection API</dt><dd>{evidence.job_id}</dd></div>
+                <div><dt>Structured output</dt><dd>{evidence.records} records across {evidence.pages} pages</dd></div>
+              </dl>
+            </>
+          ) : <strong>{status}</strong>}
         </article>
 
         <div className="brightdata-route" aria-label="Bright Data recovery lifecycle">
@@ -359,16 +378,20 @@ export function BrightDataStory({ evidence }: { evidence?: LiveRunEvidence }) {
           </ol>
           <div className="brightdata-repair-receipt">
             <span>Self Healing API</span>
-            <code>{repairId}</code>
-            <strong>{evidence?.repair_status || "Recorded production repair"}</strong>
+            <code>{evidence?.repair_job_id ?? status}</code>
+            {evidence && <strong>{evidence.repair_status}</strong>}
           </div>
         </div>
 
         <article className="brightdata-outcome">
-          <SealCheck size={25} weight="fill" />
-          <span>Protected API feed</span>
-          <strong>{records} verified</strong>
-          <small>0 unsafe rows served</small>
+          <Scan size={25} />
+          <span>Collection result</span>
+          {evidence ? (
+            <>
+              <strong>{evidence.records} records</strong>
+              <small>{evidence.success_rate}% success</small>
+            </>
+          ) : <small>{status}</small>}
           <a href="/evidence">Inspect provider evidence <ArrowRight size={15} weight="bold" /></a>
         </article>
       </div>
@@ -663,7 +686,9 @@ export function UseItSection() {
   );
 }
 
-export function EvidenceSection({ evidence }: { evidence?: LiveRunEvidence }) {
+export function EvidenceSection({ evidence: supplied, loading = false }: ReceiptProps) {
+  const evidence = readableReceipt(supplied);
+  const fullSuccess = evidence?.success_rate === 100;
   const entries = evidence ? [
     ["Provider", evidence.provider],
     ["Collector", evidence.collector_id],
@@ -680,29 +705,38 @@ export function EvidenceSection({ evidence }: { evidence?: LiveRunEvidence }) {
       <div className="ledger-heading">
         <span className="section-index">Production evidence</span>
         <h2 id="evidence-title">Every recovery leaves a receipt.</h2>
-        <p>Provider identity, job output, contract evidence and the protected artifact remain traceable. This is recorded Bright Data production evidence, not a fabricated success state.</p>
+        <p>The provider receipt shows the recorded collection results, repair status and artifact fingerprint.</p>
       </div>
-      <div className="evidence-ledger">
-        <div className="ledger-stamp">
-          <ShieldCheck size={27} weight="fill" />
-          <span>BRIGHT DATA</span>
-          <strong>PRODUCTION EVIDENCE</strong>
-          <small>{evidence ? new Date(evidence.finished_at).toLocaleDateString("en-GB") : "Loading receipt"}</small>
+      <div className="evidence-ledger" aria-busy={loading}>
+        <div className="ledger-stamp" role="status">
+          {evidence ? (
+            <>
+              <span>PRODUCTION EVIDENCE</span>
+              <strong>Verified receipt</strong>
+              <small>{new Date(evidence.finished_at).toLocaleDateString("en-GB")}</small>
+            </>
+          ) : <strong>{loading ? "Loading receipt" : "Receipt unavailable"}</strong>}
         </div>
-        <div className="ledger-entries" aria-busy={!evidence}>
-          {entries.length ? entries.map(([label, value], index) => (
+        <div className="ledger-entries">
+          {loading && Array.from({ length: 8 }, (_, index) => <div className="ledger-entry ledger-skeleton" key={index} />)}
+          {entries.map(([label, value], index) => (
             <div className="ledger-entry" key={label}>
               <span>0{index + 1}</span>
               <small>{label}</small>
               <code title={value}>{value}</code>
             </div>
-          )) : Array.from({ length: 8 }, (_, index) => <div className="ledger-entry ledger-skeleton" key={index} />)}
+          ))}
         </div>
-        <div className="ledger-verdict">
-          <div><CheckCircle size={21} weight="fill" /><span>100% success</span></div>
-          <strong>{evidence?.records || "0"} records</strong>
-          <small>{evidence?.repair_status || "Verifying provider receipt"}</small>
-        </div>
+        {evidence && (
+          <div className={fullSuccess ? "ledger-verdict success" : "ledger-verdict"}>
+            <div>
+              {fullSuccess && <CheckCircle size={21} weight="fill" />}
+              <span>{evidence.success_rate}% success</span>
+            </div>
+            <strong>{evidence.records} records</strong>
+            <small>{evidence.repair_status}</small>
+          </div>
+        )}
       </div>
     </section>
   );
