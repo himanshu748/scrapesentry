@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChapterButton } from "./ChapterButton";
 import { SiteFooter, SiteHeader } from "../components/NarrativeLanding";
 
 export const metadata: Metadata = {
@@ -49,12 +50,13 @@ export default function DemoPage() {
         </header>
 
         <figure className="demo-player">
-          <video controls preload="metadata" poster="/demo/poster.jpg" playsInline>
+          <video id="demo-video" controls preload="metadata" poster="/demo/poster.jpg" playsInline>
             <source src="/demo/scrapesentry-demo.mp4" type="video/mp4" />
-            Your browser cannot play this video. Download it at /demo/scrapesentry-demo.mp4.
+            Your browser cannot play this video.
           </video>
           <figcaption>
-            2 minutes 55 seconds. Narrated, no cuts through the recovery flow.
+            2 minutes 55 seconds. Narrated, no cuts through the recovery flow.{" "}
+            <a href="/demo/scrapesentry-demo.mp4" download>Download the demo (MP4)</a>
           </figcaption>
         </figure>
 
@@ -63,7 +65,7 @@ export default function DemoPage() {
           <ol>
             {CHAPTERS.map((chapter) => (
               <li key={chapter.at}>
-                <b>{chapter.at}</b>
+                <ChapterButton at={chapter.at} title={chapter.title} />
                 <div>
                   <strong>{chapter.title}</strong>
                   <span>{chapter.detail}</span>
