@@ -35,10 +35,10 @@ const SAFE_OUTPUT = `curl \
   -H "Authorization: Bearer $OPERATOR_API_TOKEN" \
   http://127.0.0.1:8000/api/collectors/books-to-scrape/safe-output`;
 
-function CodeBlock({ value }: { value: string }) {
+function CodeBlock({ label, value }: { label: string; value: string }) {
   return (
     <div className="docs-code">
-      <CopyCodeButton value={value} />
+      <CopyCodeButton label={label} value={value} />
       <pre tabIndex={0}><code>{value}</code></pre>
     </div>
   );
@@ -72,19 +72,19 @@ export default function DocsPage() {
             <div className="docs-warning" role="note"><strong>Keep Bright Data tokens on the server.</strong><span>Never place provider or operator secrets in a <code>NEXT_PUBLIC_</code> variable.</span></div>
 
             <section id="install">
-              <span>01</span><div><h2>Install the service</h2><p>Clone the public repository, create a Python environment and install the typed FastAPI plus FastMCP service.</p><CodeBlock value={INSTALL} /></div>
+              <span>01</span><div><h2>Install the service</h2><p>Clone the public repository, create a Python environment and install the typed FastAPI plus FastMCP service.</p><CodeBlock label="installation commands" value={INSTALL} /></div>
             </section>
             <section id="configure">
-              <span>02</span><div><h2>Configure the collector</h2><p>Point the server at the existing Scraper Studio collector. Live collection and Self-Healing consume provider credits, so monitoring remains opt-in.</p><CodeBlock value={ENVIRONMENT} /></div>
+              <span>02</span><div><h2>Configure the collector</h2><p>Point the server at the existing Scraper Studio collector. Live collection and Self-Healing consume provider credits, so monitoring remains opt-in.</p><CodeBlock label="collector environment variables" value={ENVIRONMENT} /></div>
             </section>
             <section id="contract">
-              <span>03</span><div><h2>Define the data contract</h2><p>Edit <code>examples/contract.json</code> with required fields, types, row limits, null thresholds and business rules. Then start the API and MCP server.</p><CodeBlock value={START} /><p className="docs-note">The included contract is already grounded in the production Books to Scrape output and its 12-row baseline.</p></div>
+              <span>03</span><div><h2>Define the data contract</h2><p>Edit <code>examples/contract.json</code> with required fields, types, row limits, null thresholds and business rules. Then start the API and MCP server.</p><CodeBlock label="service startup commands" value={START} /><p className="docs-note">The included contract is already grounded in the production Books to Scrape output and its 12-row baseline.</p></div>
             </section>
             <section id="connect">
-              <span>04</span><div><h2>Connect your coding agent</h2><p>Add the local MCP server to Codex, Claude Code or Cursor. All agent actions use the same policy engine as the console.</p><CodeBlock value={MCP} /></div>
+              <span>04</span><div><h2>Connect your coding agent</h2><p>Add the local MCP server to Codex, Claude Code or Cursor. All agent actions use the same policy engine as the console.</p><CodeBlock label="MCP client configuration" value={MCP} /></div>
             </section>
             <section id="consume">
-              <span>05</span><div><h2>Consume protected output</h2><p>Downstream systems read the safe-output endpoint. If a scrape is quarantined, this endpoint keeps serving the last verified snapshot with its age and warning.</p><CodeBlock value={SAFE_OUTPUT} /></div>
+              <span>05</span><div><h2>Consume protected output</h2><p>Downstream systems read the safe-output endpoint. If a scrape is quarantined, this endpoint keeps serving the last verified snapshot with its age and warning.</p><CodeBlock label="protected output request" value={SAFE_OUTPUT} /></div>
             </section>
           </article>
 
