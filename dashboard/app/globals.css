@@ -2022,6 +2022,8 @@ html, body { background: var(--paper); }
   position: relative;
 }
 
+.concept-scan-result, .machine-held { display: none; }
+
 .concept-scanner-heading {
   height: 48px;
   display: grid;
@@ -2836,6 +2838,25 @@ html, body { background: var(--paper); }
   .pipeline-gate.active::after { width: 3px; height: 44px; left: 0; bottom: auto; }
   .pipeline-quarantine { width: 100%; margin-top: 38px; grid-template-columns: 1fr; }
   .pipeline-quarantine::before { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-concept-stage { opacity: 1 !important; transform: none !important; }
+  .concept-scanner-heading,
+  .concept-replay,
+  .machine-scan-beam,
+  .machine-validating { display: none; }
+
+  .machine-held { display: block; }
+  .concept-scanner, .concept-flow { height: auto; }
+  .concept-quarantine { position: relative; bottom: auto; margin-top: 24px; }
+  .concept-scan-result {
+    display: block;
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
 }
 
 /* Captured recovery story */

@@ -155,11 +155,15 @@ export function SiteHeader() {
 function ContractScanner() {
   const root = useRef<HTMLDivElement>(null);
   const [scanKey, setScanKey] = useState(0);
-  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (!root.current || reducedMotion) return;
-    const scope = createScope({ root }).add(() => {
+    if (!root.current) return;
+    const scope = createScope({
+      root,
+      mediaQueries: { reducedMotion: "(prefers-reduced-motion: reduce)" }
+    });
+    scope.add(() => {
+      if (scope.matches.reducedMotion) return;
       const timeline = createTimeline({
         defaults: { duration: 460, ease: "out(3)" }
       });
@@ -207,10 +211,13 @@ function ContractScanner() {
         }, 1110);
     });
     return () => scope.revert();
-  }, [reducedMotion, scanKey]);
+  }, [scanKey]);
 
   return (
-    <div className="concept-scanner" ref={root} aria-label="Animated scraper contract scanner">
+    <div className="concept-scanner" ref={root} role="group" aria-label="ScrapeSentry contract gate">
+      <p className="concept-scan-result">
+        <strong>Row 08 is missing price and availability.</strong> ScrapeSentry holds all 12 new rows and keeps serving the previous 12 verified rows.
+      </p>
       <div className="concept-scanner-heading"><span>ScrapeSentry contract gate</span></div>
       <button className="concept-replay" type="button" onClick={() => setScanKey((value) => value + 1)}>
         <ArrowClockwise size={14} /> Replay
@@ -241,7 +248,8 @@ function ContractScanner() {
           />
           <div className="machine-scan-beam" />
           <div className="machine-display">
-            <strong>Validating<br />contract</strong>
+            <strong className="machine-validating">Validating<br />contract</strong>
+            <strong className="machine-held">Snapshot<br />held</strong>
             <b>12 / 12</b>
             <span className="machine-progress">{Array.from({ length: 7 }, (_, index) => <i key={index} />)}</span>
           </div>
