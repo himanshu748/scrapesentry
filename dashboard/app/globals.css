@@ -202,6 +202,7 @@ main { min-height: 100dvh; overflow: clip; }
 .mobile-menu summary::-webkit-details-marker { display: none; }
 .mobile-menu nav { width: min(260px, calc(100vw - 36px)); padding: 9px; display: grid; gap: 2px; position: absolute; top: 50px; right: 0; border: 1px solid var(--line); border-radius: 12px; background: rgba(252, 253, 252, .98); box-shadow: var(--shadow-media); }
 .mobile-menu nav a { min-height: 44px; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; color: #3e4742; font-size: 14px; text-decoration: none; }
+.mobile-menu nav a[aria-current="page"] { color: #0b7044; font-weight: 700; }
 .mobile-menu nav a:hover { background: var(--surface); }
 
 .landing-hero {
@@ -3101,6 +3102,7 @@ p, small { text-wrap: pretty; }
   transition: transform 700ms cubic-bezier(.32, .72, 0, 1);
 }
 
+#main-content { scroll-margin-top: 68px; }
 .skip-link:focus { transform: translateY(0); }
 
 /* Judge-test laboratory */
@@ -3640,6 +3642,7 @@ p, small { text-wrap: pretty; }
 .adoption-demo-lane > p svg { flex: 0 0 auto; color: #16955a; }
 .adoption-code-head { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #8fa298; font: 550 9px/14px var(--font-mono); text-transform: uppercase; }
 .adoption-code-head button { min-height: 32px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #53655b; color: #cce1d6; background: transparent; cursor: pointer; font: inherit; text-transform: uppercase; }
+.config-copy-status:not(:empty) { margin-top: 8px; color: #cce1d6; font-size: 13px; }
 .adoption-code-head button:hover { color: #fff; border-color: #83968c; }
 .adoption-live-lane pre { min-width: 0; margin: 10px 0 0; padding: 17px; overflow-x: auto; border: 1px solid #304039; color: #8ee4b7; background: #0a0f0c; font: 500 10px/1.65 var(--font-mono); }
 .adoption-live-lane code { font: inherit; }

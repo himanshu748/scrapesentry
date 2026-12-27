@@ -25,7 +25,7 @@ export default function EvidencePage() {
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <SiteHeader />
-      <main className="evidence-page" id="main-content">
+      <main className="evidence-page" id="main-content" tabIndex={-1}>
         <header className="evidence-page-hero">
           <div><h1>Production evidence.</h1><p>Every claim on this page is tied to a Bright Data provider job, a captured artifact or a passing verification gate.</p></div>
           <div className="evidence-disclosure"><ShieldCheck size={18} weight="fill" /> Recorded Bright Data production evidence</div>
