@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertStatus, DashboardState, FleetSummary, LiveRunEvidence, MonitorStatus, Repair, RepairState, SafeOutput, SystemReadiness, request } from "../lib/api";
+import { contractStatus } from "../lib/contractStatus";
 import {
   BrightDataStory,
   ConsoleIntro,
@@ -516,7 +517,7 @@ export function ScrapeSentryExperience({ surface }: { surface: "landing" | "cons
           <div className="metric-label">Fleet health</div>
           <div className="score-row">
             <div className="score-ring" style={{ "--score": `${score * 3.6}deg`, "--score-color": scoreColor } as React.CSSProperties}><span>{score}</span></div>
-            <div><strong className={`status-word ${c.status}`}>{c.status}</strong><span>{violations.length ? `${violations.length} active violations` : "All contracts passing"}</span></div>
+            <div><strong className={`status-word ${c.status}`}>{c.status}</strong><span>{contractStatus(state.latest_run)}</span></div>
           </div>
         </article>
         <article className="metric-card">
@@ -617,6 +618,8 @@ export function ScrapeSentryExperience({ surface }: { surface: "landing" | "cons
                 </div>
               ))}
             </div>
+          ) : !state.latest_run ? (
+            <EmptyState><strong>Waiting for the first result</strong><p>No snapshot has been checked against contract v{c.contract.version} yet.</p></EmptyState>
           ) : (
             <EmptyState><span className="empty-check">✓</span><strong>No silent failures detected</strong><p>The latest snapshot satisfies contract v{c.contract.version}.</p></EmptyState>
           )}
