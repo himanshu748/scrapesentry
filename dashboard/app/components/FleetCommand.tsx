@@ -1,5 +1,7 @@
 import { AlertStatus, FleetSummary } from "../../lib/api";
 
+const statusLabels = { green: "Healthy", yellow: "Degraded", red: "Broken" };
+
 function minutes(seconds: number) {
   if (seconds < 60) return "<1m";
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
@@ -61,11 +63,23 @@ export function FleetCommand({
             onClick={() => onSelect(collector.id)}
             aria-pressed={collector.id === selectedCollectorId}
           >
-            <span><i className={`fleet-status ${collector.status}`} /><b>{collector.name}</b><code>{collector.brightdata_collector_id}</code></span>
-            <span>{collector.owner}</span>
-            <span>{collector.environment}</span>
-            <span><b>{collector.health_score}/100</b><small>contract v{collector.contract_version}</small></span>
-            <span>{collector.active_incident_id ? minutes(collector.incident_open_seconds) : "Clear"}</span>
+            <span>
+              <i className={`fleet-status ${collector.status}`} />
+              <b>{collector.name}</b>
+              <code>{collector.brightdata_collector_id}</code>
+              <span className="fleet-context">Status: {statusLabels[collector.status]}</span>
+            </span>
+            <span><span className="fleet-context">Owner: </span>{collector.owner}</span>
+            <span><span className="fleet-context">Environment: </span>{collector.environment}</span>
+            <span>
+              <span className="fleet-context">Health: </span>
+              <b>{collector.health_score}/100</b>
+              <small>contract v{collector.contract_version}</small>
+            </span>
+            <span>
+              <span className="fleet-context">Incident: </span>
+              {collector.active_incident_id ? minutes(collector.incident_open_seconds) : "Clear"}
+            </span>
           </button>
         ))}
       </div>
